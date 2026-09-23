@@ -20,9 +20,9 @@ scripts/review.sh            # 3. build the packet, prints its path
 Then spawn all three reviewers **in parallel, in one message**, each pointed at
 the packet path:
 
-- `reviewer-taste` — the project's own standards, on Haiku
-- `reviewer-correctness` — real defects, on Sonnet
-- `reviewer-design` — what it actually renders, on Sonnet
+- `reviewer-taste` — the project's own standards, on Sonnet 5 at high effort
+- `reviewer-correctness` — real defects, on Opus 5.5 at low effort
+- `reviewer-design` — what it actually renders, on Opus 5.5 at low effort
 
 Give each one only the packet path and one line on what the change was meant to
 do. They read `CLAUDE.md` themselves. Don't paste the diff into the prompt —
@@ -83,10 +83,9 @@ nobody looked at is the defect.
   header against `git status` when the change touches a kind of file the
   project hasn't reviewed before, and widen `SCOPE` rather than explaining the
   gap to each reviewer.
-- **Cheap models do the reading.** Taste checking is pattern matching against a
-  written standard — Haiku is good at it and costs a fraction. Correctness gets
-  Sonnet because it needs to reason about concurrency and lifecycle. Neither
-  needs the expensive model; that's for design and for writing the code.
+- **Fit the model to the read.** Taste runs Sonnet 5 at high effort;
+  correctness and design run Opus 5.5 at low effort — enough reasoning for
+  each pass without paying full price.
 - **One reviewer looks at pixels.** In the project this came from, both diff
   readers passed a card that clipped every value it existed to show — and were
   right to: nothing in the diff was wrong. The defect lived in the render, in a

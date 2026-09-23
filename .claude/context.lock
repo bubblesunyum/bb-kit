@@ -1,12 +1,12 @@
 {
   ".claude/HARNESS.md": {
     ".claude/agents/librarian.md": "84ddd4dda734d12f",
-    ".claude/agents/reviewer-correctness.md": "970cbf5af5aadf03",
-    ".claude/agents/reviewer-design.md": "f2af9ac0f0bc05e6",
-    ".claude/agents/reviewer-taste.md": "5e41cea7ca8ffc0b",
-    ".claude/skills/workflow/SKILL.md": "05efbff8eabd0ba8",
+    ".claude/agents/reviewer-correctness.md": "9fde69008d4e9274",
+    ".claude/agents/reviewer-design.md": "71fa10cb3e2f10cb",
+    ".claude/agents/reviewer-taste.md": "154e2edab4859054",
+    ".claude/skills/workflow/SKILL.md": "66f35a0712b10748",
     "CLAUDE.md": "cf7d88394940b729",
-    "doc": "0688f369d8b51688",
+    "doc": "2bd20c6929e9a380",
     "harness/seat.md": "5b14b3f10dbe9ed8",
     "opencode.json": "c40958733033bf93",
     "scripts/brief.sh": "bcbedff2c42c44ad",
@@ -17,9 +17,9 @@
     "scripts/verify.sh": "de41412c413d967b"
   },
   ".claude/skills/agentic-review/SKILL.md": {
-    ".claude/agents/reviewer-correctness.md": "970cbf5af5aadf03",
-    ".claude/agents/reviewer-taste.md": "5e41cea7ca8ffc0b",
-    "doc": "238429d2b3595eeb",
+    ".claude/agents/reviewer-correctness.md": "9fde69008d4e9274",
+    ".claude/agents/reviewer-taste.md": "154e2edab4859054",
+    "doc": "6d55f8969f63ef21",
     "scripts/review.sh": "9f5a8bf175814430",
     "scripts/shoot.mjs": "a43dee3d14f605f2"
   },
@@ -28,7 +28,7 @@
     "scripts/brief.sh": "bcbedff2c42c44ad"
   },
   ".claude/skills/workflow/SKILL.md": {
-    "doc": "05efbff8eabd0ba8",
+    "doc": "66f35a0712b10748",
     "\u2026": ""
   },
   "AGENTS.md": {
