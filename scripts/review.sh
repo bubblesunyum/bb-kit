@@ -4,7 +4,7 @@
 #
 #   scripts/review.sh                 # working tree vs HEAD
 #   scripts/review.sh HEAD~3          # since a commit
-#   scripts/review.sh main            # since a branch (use on a feature branch)
+#   scripts/review.sh master          # since a branch (use on a feature branch)
 #
 # Prints the packet path. Hand that to the reviewer agents — see the
 # agentic-review skill.
@@ -12,6 +12,15 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+
+# Per-role models live machine-locally in harness/models.json, and a fresh
+# clone has none. First review writes it (prompting in a terminal, guidance
+# otherwise); later runs are silent — so the reviewers below always know what
+# they run on, and the gate's agent check has something to compare against.
+# Stderr stays visible: the no-terminal guidance and any traceback are the
+# signal here, not noise. `|| true` only keeps a failing ensure from taking
+# the packet down with it.
+scripts/models.py ensure || true
 
 # BSD and GNU disagree on both of these, and a starter shouldn't only run on the
 # machine it was written on.
