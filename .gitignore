@@ -58,3 +58,6 @@ next-env.d.ts
 
 # Storybook build output
 /storybook-static/
+
+# Per-role models, naming what this machine happens to have — machine-local.
+harness/models.json
