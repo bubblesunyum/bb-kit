@@ -1,40 +1,40 @@
 {
   ".claude/HARNESS.md": {
-    ".claude/agents/librarian.md": "84ddd4dda734d12f",
-    ".claude/agents/reviewer-correctness.md": "9fde69008d4e9274",
-    ".claude/agents/reviewer-design.md": "71fa10cb3e2f10cb",
-    ".claude/agents/reviewer-taste.md": "154e2edab4859054",
-    ".claude/skills/workflow/SKILL.md": "2c1f61d10215ba8b",
+    ".claude/agents/librarian.md": "bd87aae352bdea4f",
+    ".claude/agents/reviewer-correctness.md": "0a05256ec4a4f701",
+    ".claude/agents/reviewer-design.md": "93d24b888e382c92",
+    ".claude/agents/reviewer-taste.md": "c465fcad4c28c503",
+    ".claude/skills/workflow/SKILL.md": "fa45b1ad3ced2450",
     "CLAUDE.md": "cf7d88394940b729",
-    "doc": "2bb788294bf40124",
+    "doc": "2371745d6112a8af",
     "harness/seat.md": "5b14b3f10dbe9ed8",
     "opencode.json": "c40958733033bf93",
-    "scripts/brief.sh": "044e5f1a134d428b",
-    "scripts/context.py": "abd56d7b346db404",
+    "scripts/brief.sh": "2480824f8bfe8220",
+    "scripts/context.py": "1758842ffc4bf3a1",
     "scripts/opencode-agents.py": "a0ac7edba54c4bf4",
-    "scripts/review.sh": "1df1dfcd4061d941",
+    "scripts/review.sh": "e2235368b43373e6",
     "scripts/shoot.mjs": "a43dee3d14f605f2",
-    "scripts/verify.sh": "de41412c413d967b"
+    "scripts/verify.sh": "367d596ab9dcf404"
   },
   ".claude/skills/agentic-review/SKILL.md": {
-    ".claude/agents/reviewer-correctness.md": "9fde69008d4e9274",
-    ".claude/agents/reviewer-taste.md": "154e2edab4859054",
-    "doc": "6d55f8969f63ef21",
-    "scripts/review.sh": "1df1dfcd4061d941",
+    ".claude/agents/reviewer-correctness.md": "0a05256ec4a4f701",
+    ".claude/agents/reviewer-taste.md": "c465fcad4c28c503",
+    "doc": "b77308f0be639511",
+    "scripts/review.sh": "e2235368b43373e6",
     "scripts/shoot.mjs": "a43dee3d14f605f2"
   },
   ".claude/skills/handoff/SKILL.md": {
-    "doc": "8a64d77a6ce17fcc",
-    "scripts/brief.sh": "044e5f1a134d428b"
+    "doc": "7fec5b9a76db6581",
+    "scripts/brief.sh": "2480824f8bfe8220"
   },
   ".claude/skills/workflow/SKILL.md": {
-    "doc": "2c1f61d10215ba8b",
+    "doc": "fa45b1ad3ced2450",
     "\u2026": ""
   },
   "AGENTS.md": {
-    "doc": "e927e7df52a18a35",
-    "scripts/brief.sh": "044e5f1a134d428b",
-    "scripts/review.sh": "1df1dfcd4061d941",
-    "scripts/verify.sh": "de41412c413d967b"
+    "doc": "ffa8401a52b9d767",
+    "scripts/brief.sh": "2480824f8bfe8220",
+    "scripts/review.sh": "e2235368b43373e6",
+    "scripts/verify.sh": "367d596ab9dcf404"
   }
 }
