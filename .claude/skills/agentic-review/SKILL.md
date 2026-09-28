@@ -28,6 +28,21 @@ Give each one only the packet path and one line on what the change was meant to
 do. They read `CLAUDE.md` themselves. Don't paste the diff into the prompt —
 that's the packet's job, and pasting it doubles the cost.
 
+**Off the account, when the roster allows.** If `harness/models.json` names a
+model for `reviewer-taste` and `reviewer-correctness`, run those two through
+opencode instead of spawning them — each as its own background command, so
+the two run at once:
+
+```bash
+scripts/agent.py reviewer-taste "Review <packet> — <what it was meant to do>"
+scripts/agent.py reviewer-correctness "Review <packet> — <what it was meant to do>"
+```
+
+Same prompts, same packet, different model and bill. A non-zero exit is a
+reviewer that didn't run, not one that found nothing — spawn it natively
+instead. `reviewer-design` stays native: it reads screenshots, and a roster
+model that can't see pixels would pass every one of them.
+
 Review a change that doesn't build yet and you'll get findings about the
 breakage instead of the design, so keep the order.
 
@@ -86,9 +101,11 @@ nobody looked at is the defect.
   header against `git status` when the change touches a kind of file the
   project hasn't reviewed before, and widen `SCOPE` rather than explaining the
   gap to each reviewer.
-- **Fit the model to the read.** Taste runs Sonnet 5 at high effort;
-  correctness and design run Opus 5.5 at low effort — enough reasoning for
-  each pass without paying full price.
+- **Fit the model to the read.** A native Claude Code spawn runs the model and
+  effort in the reviewer's `.claude/agents/` frontmatter. Under opencode — and
+  through `scripts/agent.py` from anywhere — each role runs whatever
+  `harness/models.json` gives it. Under Codex every role inherits the host
+  model.
 - **One reviewer looks at pixels.** In the project this came from, both diff
   readers passed a card that clipped every value it existed to show — and were
   right to: nothing in the diff was wrong. The defect lived in the render, in a
@@ -124,4 +141,4 @@ that's the pass that costs the least to run and catches what nothing else can.
 thorough than this. It's user-triggered and billed separately — mention it when
 a change genuinely warrants it, but never try to launch it yourself.
 
-<!-- tracks: scripts/review.sh scripts/shoot.mjs .claude/agents/reviewer-taste.md .claude/agents/reviewer-correctness.md -->
+<!-- tracks: scripts/review.sh scripts/agent.py scripts/shoot.mjs .claude/agents/reviewer-taste.md .claude/agents/reviewer-correctness.md -->

@@ -4,37 +4,43 @@
     ".claude/agents/reviewer-correctness.md": "0a05256ec4a4f701",
     ".claude/agents/reviewer-design.md": "93d24b888e382c92",
     ".claude/agents/reviewer-taste.md": "c465fcad4c28c503",
-    ".claude/skills/workflow/SKILL.md": "fa45b1ad3ced2450",
+    ".claude/skills/workflow/SKILL.md": "53bf7334e4df392e",
     "CLAUDE.md": "cf7d88394940b729",
-    "doc": "2371745d6112a8af",
+    "doc": "d8ee9c198f7d97c7",
     "harness/seat.md": "5b14b3f10dbe9ed8",
     "opencode.json": "c40958733033bf93",
+    "scripts/agent.py": "ea1859cf36a6f1be",
     "scripts/brief.sh": "2480824f8bfe8220",
     "scripts/context.py": "1758842ffc4bf3a1",
-    "scripts/opencode-agents.py": "a0ac7edba54c4bf4",
-    "scripts/review.sh": "e2235368b43373e6",
+    "scripts/opencode-agents.py": "1b55c0b1b177666f",
+    "scripts/review.sh": "29232a439308fac2",
     "scripts/shoot.mjs": "a43dee3d14f605f2",
-    "scripts/verify.sh": "367d596ab9dcf404"
+    "scripts/verify.sh": "7bfca5b876cf1b29"
   },
   ".claude/skills/agentic-review/SKILL.md": {
     ".claude/agents/reviewer-correctness.md": "0a05256ec4a4f701",
     ".claude/agents/reviewer-taste.md": "c465fcad4c28c503",
-    "doc": "b77308f0be639511",
-    "scripts/review.sh": "e2235368b43373e6",
+    "doc": "4051102d7cf7f870",
+    "scripts/agent.py": "ea1859cf36a6f1be",
+    "scripts/review.sh": "29232a439308fac2",
     "scripts/shoot.mjs": "a43dee3d14f605f2"
+  },
+  ".claude/skills/delegate/SKILL.md": {
+    "doc": "73e5637e16ffd9a3",
+    "scripts/agent.py": "ea1859cf36a6f1be"
   },
   ".claude/skills/handoff/SKILL.md": {
     "doc": "7fec5b9a76db6581",
     "scripts/brief.sh": "2480824f8bfe8220"
   },
   ".claude/skills/workflow/SKILL.md": {
-    "doc": "fa45b1ad3ced2450",
+    "doc": "53bf7334e4df392e",
     "\u2026": ""
   },
   "AGENTS.md": {
-    "doc": "ffa8401a52b9d767",
+    "doc": "0d38e1ff91d1d010",
     "scripts/brief.sh": "2480824f8bfe8220",
-    "scripts/review.sh": "e2235368b43373e6",
-    "scripts/verify.sh": "367d596ab9dcf404"
+    "scripts/review.sh": "29232a439308fac2",
+    "scripts/verify.sh": "7bfca5b876cf1b29"
   }
 }

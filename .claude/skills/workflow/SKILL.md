@@ -179,6 +179,10 @@ The whole harness is shaped by having one account. The rules that follow from th
   read you don't want in your own window (a review pass, a search), not to hand
   off something you could do in two calls.
 
+  Handing *implementation* to another model is a different trade, and it pays
+  when the work is specced: the `delegate` skill runs it on opencode, off this
+  account, with you as its reviewer.
+
 ## Waking up and handing off
 
 The brief is the wake-up: who the seat is and what it has shipped, one thing the

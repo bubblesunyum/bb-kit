@@ -9,12 +9,13 @@
 # Output is deliberately tiny. A build tool prints tens of thousands of lines
 # and an agent that pipes that into its context has spent a chunk of the day's
 # tokens to learn one bit — did it pass. Full logs land in /tmp/<prefix>-verify/
-# (the ledger's bead prefix, resolved below)
-# and are worth reading only when something fails.
+# (the ledger's bead prefix, resolved below) and are worth reading only when
+# something fails.
 #
-# Everything outside the PROJECT STEPS block is harness scaffolding. The steps
-# themselves are in that block; keep any new one going through `step`, which
-# swallows the log and reports one line.
+# Everything in scripts/verify.steps.sh is yours to replace with your project's
+# real build and test commands. Everything here works as-is: keep checks going
+# through `step`, which swallows the log and reports one line — that is the
+# whole point of the gate.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -74,6 +75,7 @@ echo "verify: $ROOT"
 
 step "codex support" python3 scripts/codex-support.py check
 step "codex regression" python3 scripts/test-codex-support.py
+step "agent runner" python3 scripts/test-agent.py
 
 # The knowledge layer gets the same treatment as the code. A doc that quietly
 # stopped being true is worse than a missing one, and it can't be caught by
@@ -99,42 +101,19 @@ else
 fi
 
 # ── PROJECT STEPS ─────────────────────────────────────────────────────────
-# `npm run` on a missing script exits non-zero, which would read as a real
-# failure. Ask package.json what it actually has.
-has_script() { node -e "process.exit(require('./package.json').scripts?.['$1']?0:1)" 2>/dev/null; }
-
-# Build before typecheck, not after. tsconfig includes .next/types and
-# next-env.d.ts, both of which `next build` generates — so on a clean checkout
-# or a cleared .next the typecheck fails on missing generated types and reports
-# a toolchain gap as if it were the change's fault.
-has_script build && step "build" npm run build
-has_script typecheck && step "typecheck" npm run typecheck
-
-if [ "$mode" != "--quick" ]; then
-  has_script test && step "tests" npm test -- --run
-
-  # "ok" alone can't tell a green suite from one that ran nothing. Vitest
-  # prints "Tests  N passed"; repoint this if the runner changes.
-  if [ -f "$LOGS/tests.log" ]; then
-    grep -oE "Tests[[:space:]]+[0-9]+ passed[^)]*" "$LOGS/tests.log" | tail -1 | sed -e 's/^/        /'
-    fi
+# Your project's build, test, and smoke steps live in scripts/verify.steps.sh,
+# sourced just below. That file is yours — installed once, never compared or
+# overwritten — so scaffolding fixes here still arrive with `harness update`.
+if [ -f "$ROOT/scripts/verify.steps.sh" ]; then
+  . "$ROOT/scripts/verify.steps.sh"
+else
+  # A gate with no project steps would pass vacuously — the green suite that
+  # ran nothing — so a missing steps file fails loudly instead. `harness add`
+  # installs it; a project from before the split recovers its steps from its
+  # old verify.sh on `harness update --apply`.
+  failed=1
+  echo "  ! no scripts/verify.steps.sh — the gate has no project steps to run."
 fi
-
-if [ "$mode" = "--full" ]; then
-  # The slow half: Storybook has to actually build, because it is the only
-  # surface the owner of this kit ever sees — a kit whose Storybook is broken
-  # has shipped nothing. Playwright screenshots join this once components
-  # settle (plan §7.4).
-  has_script build-storybook && step "storybook" npm run build-storybook
-
-  # axe over every story in all four palette-and-mode combinations. Reads the
-  # static build the step above just made, so it goes after it — and it is here
-  # rather than in the default run because it needs that build.
-  step "a11y" node scripts/a11y.mjs
-
-  has_script "test:e2e" && step "e2e" npm run test:e2e
-fi
-
 # ── END PROJECT STEPS ─────────────────────────────────────────────────────
 
 # What the gate proved, as a git tree. Comparing a commit's timestamp against the
