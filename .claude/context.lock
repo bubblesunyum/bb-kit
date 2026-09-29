@@ -8,7 +8,7 @@
     "CLAUDE.md": "cf7d88394940b729",
     "doc": "d8ee9c198f7d97c7",
     "harness/seat.md": "5b14b3f10dbe9ed8",
-    "opencode.json": "c40958733033bf93",
+    "opencode.json": "e997d5a50f70ba85",
     "scripts/agent.py": "ea1859cf36a6f1be",
     "scripts/brief.sh": "2480824f8bfe8220",
     "scripts/context.py": "1758842ffc4bf3a1",
@@ -38,7 +38,7 @@
     "\u2026": ""
   },
   "AGENTS.md": {
-    "doc": "0d38e1ff91d1d010",
+    "doc": "5c0cc9a56a2157e0",
     "scripts/brief.sh": "2480824f8bfe8220",
     "scripts/review.sh": "29232a439308fac2",
     "scripts/verify.sh": "7bfca5b876cf1b29"
