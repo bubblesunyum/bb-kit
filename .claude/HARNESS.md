@@ -4,15 +4,11 @@
   .claude/agents/reviewer-design.md
   .claude/agents/reviewer-taste.md
   .claude/skills/workflow/SKILL.md
-  CLAUDE.md
-  harness/seat.md
-  opencode.json
   scripts/agent.py
   scripts/brief.sh
   scripts/context.py
   scripts/opencode-agents.py
   scripts/review.sh
-  scripts/shoot.mjs
   scripts/verify.sh
 -->
 
@@ -31,42 +27,29 @@ how the pieces fit together.
   discoveries go there, not into TodoWrite or markdown TODOs. It is the thing
   that survives a session ending, so a bead that's still `open` mid-implementation
   is a ledger that's lying.
+  `scripts/ledger-push.sh` regenerates the tracked `.beads/issues.jsonl` (with
+  memories) on every push — the Dolt ref is the primary transport, the JSONL is
+  what a fresh clone hydrates from, so the file stays committed, never ignored.
 - **Skills:** `.claude/skills/` — `workflow` (the hub), `agentic-review`,
   `beads`, `handoff`. Each costs a description line until invoked; bodies are
   free until then. Add project-specific ones (how to build and drive the app,
   how to add a source file) as you learn what they are.
-- **Reviewers:** `.claude/agents/` — `reviewer-taste` (Sonnet 5 at high
-  effort), `reviewer-correctness` and `reviewer-design` (Opus 5.5 at low
-  effort), run against a
+- **Reviewers:** `.claude/agents/` — `reviewer-taste`,
+  `reviewer-correctness` and `reviewer-design`, each on the model its
+  frontmatter names, run against a
   packet from `scripts/review.sh`. Design reads screenshots rather than the
   diff, because a diff can't show you clipping. The packet carries untracked
   files too, and stages nothing to do it; its captures are dated from the
   working tree's first edit, so an unrelated session's screenshots stay out.
-- **Captures:** `scripts/shoot.mjs` is what writes those screenshots. Until it
-  existed nothing did — every packet said "None" and anything on screen
-  went to review unseen. It serves `storybook-static` and shoots each story in
-  the four-up layout, so one image carries all four palette-and-mode
-  combinations. With no argument it picks the stories the change touched: the
-  story sharing a changed file's name in its own directory, or every story in
-  that directory when there is no namesake. Matching story files alone meant a
-  change to a component or to the token CSS captured nothing at all, which is
-  the same "went to review unseen" the script exists to end.
-  Playwright rather than the browser pane, because the pane cannot be
-  captured while it is hidden and returns solid black with no error. Before
-  each shot it waits for the forced pseudo-states to settle, or a state row
-  photographs at rest — the same race `scripts/a11y.mjs` waits out.
 - **Librarian:** `.claude/agents/librarian` (sonnet) audits the knowledge layer
   from a digest, on a cadence, never on the hot path. It proposes; the calling
   session decides.
-- **opencode:** `opencode.json` names the always-loaded files and the slash
-  commands, and `.opencode/agent/` holds the reviewers translated into
-  opencode's dialect by `scripts/opencode-agents.py`. See below — two of the
-  obvious moves here are traps.
+- **opencode:** `opencode.json` names the always-loaded files, and
+  `.opencode/agent/` holds the reviewers translated into opencode's dialect by
+  `scripts/opencode-agents.py`. See below — two of the obvious moves here are
+  traps.
 - **Gate:** `scripts/verify.sh` — build, tests, optional smoke, plus doc
-  staleness. Tiny output on purpose. `--full` also builds Storybook and then
-  runs `scripts/a11y.mjs` over that build: axe against every story in all four
-  palette-and-mode combinations, which is the only thing that sees a colour
-  failure §4.6's token pairs cannot predict.
+  staleness. Tiny output on purpose.
 - **Dashboard:** `scripts/dashboard.py` serves a live diagram at localhost:7391.
   It never opens a browser itself. It publishes the live port to
   `.claude/launch.json` and prints the link with the instruction to open it in
@@ -77,28 +60,6 @@ how the pieces fit together.
   `dashboard.py serve` is the form that blocks. If Portside knows the port it
   also prints the alias, matched on the launch directory too so a stale map
   can't name the board after someone else's server.
-
-  It costs nothing when nobody is looking, and that took deliberate work.
-  Rebuilding state means three `bd` spawns — each opening the embedded Dolt
-  engine cold — plus git and a read of every skill and gate log. Doing that
-  every two seconds for an empty room measured at roughly two thirds of a core
-  across three projects' dashboards, and it was the largest single consumer of
-  idle CPU on the machine. So the refresher watches for polls: a browser that
-  asked for state in the last 30s gets the `REFRESH` cadence, nobody gets
-  `IDLE_REFRESH`, and a poll after a quiet spell wakes the thread rather than
-  waiting out the rest. Past `EXIT_AFTER` with no poll at all the server stops
-  itself, and the `SessionEnd` hook calls `dashboard.py down` to stop it
-  properly first — the timeout is the backstop for a session that dies without
-  running its hooks. Three of these were found running with no session open,
-  which is what the pair exists to prevent.
-
-`harness add` also turns bd's telemetry off (`metrics.disabled`). Every `bd`
-invocation otherwise forks a detached `bd send-metrics` that POSTs to a
-third-party endpoint, and the dashboard runs `bd` several times a poll — on one
-machine that came to roughly 150k requests a day. Network wakeups are weighted
-heavily in macOS's energy accounting, which is why `bd` and not `python` was
-what showed up at the top of Activity Monitor. The setting is global to the
-user, so turning it off once covers every project.
 
 ## Delivering fixes to installs that already exist
 
@@ -131,12 +92,41 @@ block is left for a hand merge, and reviewer sources come with follow-ups — th
 generated agent copies, the hashes, the gate — because the merge is half the
 job.
 
+Some drift is a fork, not a missed fix: a dashboard chip, a widened review
+scope, a generator with project hooks. That stays stale forever under the
+check above, and a warning nobody can clear is one that stops being read.
+`harness/diverged.txt` is the acknowledgment — one path per line, committed,
+with the reason after `#`. `harness update` shows acknowledged files for the
+record but no longer fails on them, and `--apply` never writes them;
+`harness diverge <file>` appends with validation (a real, differing contract
+file only). An entry that matches no template file fails loudly instead, so a
+typo can't silently un-acknowledge the fork it meant. Delete the line to
+un-acknowledge.
+
 The comparison has to allow for the installer's own post-copy edits, or every
 fresh install reads as stale: `bd init` leaves managed blocks in `AGENTS.md`,
 and the tidier rewrites `.claude/settings.json` through `json.dumps`, reordering
 every key. Both are normalised away on both sides. The gate has a step that
 installs into a throwaway repo and asserts the result reads as current, because
 that particular false alarm is invisible in the diff that causes it.
+
+## Stack guidance ships only where the stack is
+
+The reviewers' generic checks used to include force unwraps, retain cycles and
+`List` rows, because the starter grew up on a Swift project. In a web project
+those lines sent reviewers hunting for bugs the code couldn't have. So the
+reviewers stay platform-neutral, and the platform checks live in
+`harness/stacks/<name>.md`, one file per stack, each with a section per
+reviewer. A reviewer reads the sections for the stacks `harness/stacks.txt`
+lists.
+
+`harness add` detects the stacks once, from markers that can't mean anything
+else, and writes the list. From then on the list belongs to the project. A
+wrong guess is fixed by editing it, and `add` never detects over it again,
+so a correction stays put. The stack files are contract files: they come from
+the starter, `update` keeps them current, and a project's own recurring bugs
+go in the reviewers' FILL THIS IN blocks instead. A new stack is one file in
+`template/harness/stacks/` plus a marker in `harness_detect_stacks`.
 
 ## Codex context
 
@@ -196,6 +186,19 @@ better. Three things beside it *are* gates, because each is a silent regression
 rather than a judgment call — a SessionStart hook the harness didn't install, a
 bd managed block outside AGENTS.md, and a doc whose sources moved without it.
 
+That count was also, for a while, quietly reassuring about the wrong number.
+It measures what the repo adds, and — measured on one project — reported ~4k
+while every real session opened at ~54k: the missing ~50k being Claude Code's
+own system prompt, its tool schemas and whatever MCP connectors the app has
+enabled. None of that is readable from a file in the checkout, so it was
+invisible to a checker that only ever read files. It is readable from the
+session transcripts, which record what each turn actually cost, so `context.py`
+now measures the floor there and prints the repo's share inside it.
+`context.py spend` breaks the same transcripts down per session, because the
+two halves of the bill argue for different fixes: a short session is ~80%
+floor and wants fewer connectors, a long one is mostly accumulated
+conversation and wants its wide reads pushed into subagents.
+
 ## opencode gets a config and generated agents, never a symlink
 
 Three things were checked against the installed binary rather than assumed, and
@@ -228,7 +231,7 @@ roster still picks the model everywhere a model is actually chosen:
 `scripts/agent.py` passes it as `-m`.
 
 A role's roster entry may add a `variant` — the provider's reasoning effort,
-such as `xhigh` — which becomes agent.py's `--variant`. Only there: no
+such as `xhigh` — which agent.py sends as `-m provider/model#variant`. Only there: no
 generated file carries one, and `implement` runs opencode's own build agent,
 which has no generated file at all.
 
@@ -237,11 +240,16 @@ reviewers; the roster names `scripts/agent.py`'s; opencode's generated agents
 and Codex inherit the session's and the host's. A model named in one path says
 nothing about the others.
 
-**`scripts/agent.py` is how any tool reaches the roster.** It runs one role
-through `opencode run` — so Claude Code can put its reviewers, and delegated
-implementation, on another provider's bill without the packet ever entering its
-own context. Three behaviours of `opencode run` shaped it, all found by running
-it:
+**`scripts/agent.py` is how every tool except opencode reaches the roster.**
+
+It runs one role through `opencode run` — so Claude Code can put its
+reviewers, and delegated implementation, on another provider's bill without
+the packet ever entering its own context. Inside opencode itself, reviewers
+always run as native subagents on the session model — no reviewer is ever
+routed through `agent.py` from an opencode session. (Delegated implementation
+is the exception: the `delegate` skill sends it through `agent.py` from any
+tool, for the roster model.) Three behaviours of `opencode run` shaped it, all
+found by running it:
 
 - `--agent` given a `mode: subagent` agent prints a warning and falls back to
   the default agent, so the reviewer runs without its prompt. The script
@@ -255,10 +263,14 @@ it:
   without it — including reads outside the project, which is where review.sh
   puts the packet. Reviewers are granted `/tmp`, and any other refusal makes
   the script exit non-zero rather than pass on a reply written blind.
+- `reviewer-design` checks its selected model for image input before running:
+  the legacy `opencode models --verbose` lookup first, then opencode's cached
+  models.dev catalog (v2 dropped the flag). Unknown or text-only models fail,
+  leaving the visual pass to the native reviewer instead of accepting a blind reply.
 
 The revision cap lives in the script rather than in the `delegate` skill's prose
 because guidance is what a long thread erodes first. It counts the session's
-messages back out of `opencode export`, so there is no counter file to lose.
+messages back out of `opencode session export`, so there is no counter file to lose.
 
 **There is no session-start hook to write.** opencode's plugin hooks are
 `event`, `chat.message`, `chat.params`, `chat.headers`, `chat.completion`,
@@ -268,15 +280,6 @@ return channel. So the dynamic half of the brief has no automatic path here, and
 AGENTS.md's "run `scripts/brief.sh` yourself" line is the fallback that covers
 it. Don't build the plugin.
 
-**Commands stand in for the hook.** Since nothing can inject context at session
-start, `opencode.json` carries a `command` block — `/brief`, `/verify`,
-`/review`, `/ready` — so the things a Claude Code session gets automatically are
-one keystroke away rather than something the agent has to remember from
-AGENTS.md. They are prompt templates, not shell: opencode's `command` entries
-take a `template` string and nothing else, so each one tells the agent what to
-run rather than running it. `/brief` is the important one, because it is the
-only piece with no automatic path here at all.
-
 `opencode.json`'s `instructions` list is `AGENTS.md` and `CLAUDE.md` — exactly
 what Claude Code always-loads, since `CLAUDE.md` imports `AGENTS.md`. opencode
 finds `AGENTS.md` on its own and dedupes by resolved path, so naming it there
@@ -284,6 +287,17 @@ costs nothing and says what the harness intends. `HARNESS.md` is deliberately
 not in the list: it is the rationale, read when the pieces are being rearranged,
 and always-loading it in one tool and not the other would put the two sessions
 on different budgets while `context.py` counted neither.
+
+The root `opencode.json` is the single source of truth for both keys —
+`instructions` and any `plugin` entries. A `.opencode/opencode.json` shadows
+it: opencode reads only the deeper file when both exist, so a copy carrying a
+plugin but no `instructions` silently unloads `AGENTS.md`, and a copy
+duplicating either key hides drift the contract check never compares, because
+it tracks only the root file. `harness update` fails the check on both — a missing
+`instructions` list, or a copy duplicating either key — and `harness add` merges the root
+instructions into an existing shadow. `.opencode/tui.json` carries UI
+overrides only and must not hold plugin entries; plugin configuration lives in
+the root file.
 
 ## Staleness is the failure review can't catch
 

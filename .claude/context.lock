@@ -4,43 +4,46 @@
     ".claude/agents/reviewer-correctness.md": "0a05256ec4a4f701",
     ".claude/agents/reviewer-design.md": "93d24b888e382c92",
     ".claude/agents/reviewer-taste.md": "c465fcad4c28c503",
-    ".claude/skills/workflow/SKILL.md": "53bf7334e4df392e",
-    "CLAUDE.md": "cf7d88394940b729",
-    "doc": "d8ee9c198f7d97c7",
-    "harness/seat.md": "5b14b3f10dbe9ed8",
-    "opencode.json": "e997d5a50f70ba85",
-    "scripts/agent.py": "ea1859cf36a6f1be",
-    "scripts/brief.sh": "2480824f8bfe8220",
-    "scripts/context.py": "1758842ffc4bf3a1",
-    "scripts/opencode-agents.py": "1b55c0b1b177666f",
-    "scripts/review.sh": "29232a439308fac2",
-    "scripts/shoot.mjs": "a43dee3d14f605f2",
-    "scripts/verify.sh": "7bfca5b876cf1b29"
+    ".claude/skills/workflow/SKILL.md": "b0d1c23e3b294f10",
+    "doc": "984d1a4cb54b6634",
+    "scripts/agent.py": "9d06600351b2f27f",
+    "scripts/brief.sh": "300ea9724dfd779c",
+    "scripts/context.py": "57de2a6ebb1adea9",
+    "scripts/opencode-agents.py": "838b979d27801c74",
+    "scripts/review.sh": "b1c750897c2e4f66",
+    "scripts/verify.sh": "9a95640b7b594361"
   },
   ".claude/skills/agentic-review/SKILL.md": {
     ".claude/agents/reviewer-correctness.md": "0a05256ec4a4f701",
+    ".claude/agents/reviewer-design.md": "93d24b888e382c92",
     ".claude/agents/reviewer-taste.md": "c465fcad4c28c503",
-    "doc": "4051102d7cf7f870",
-    "scripts/agent.py": "ea1859cf36a6f1be",
-    "scripts/review.sh": "29232a439308fac2",
-    "scripts/shoot.mjs": "a43dee3d14f605f2"
+    "doc": "ce2ea257bcab319e",
+    "scripts/agent.py": "9d06600351b2f27f",
+    "scripts/review.sh": "b1c750897c2e4f66"
   },
   ".claude/skills/delegate/SKILL.md": {
     "doc": "73e5637e16ffd9a3",
-    "scripts/agent.py": "ea1859cf36a6f1be"
+    "scripts/agent.py": "9d06600351b2f27f"
   },
   ".claude/skills/handoff/SKILL.md": {
     "doc": "7fec5b9a76db6581",
-    "scripts/brief.sh": "2480824f8bfe8220"
+    "scripts/brief.sh": "300ea9724dfd779c"
+  },
+  ".claude/skills/orchestrate/SKILL.md": {
+    "doc": "ddfcbd64ef8f8a7a",
+    "scripts/agent.py": "9d06600351b2f27f",
+    "scripts/brief.sh": "300ea9724dfd779c",
+    "scripts/review.sh": "b1c750897c2e4f66",
+    "scripts/verify.sh": "9a95640b7b594361"
   },
   ".claude/skills/workflow/SKILL.md": {
-    "doc": "53bf7334e4df392e",
+    "doc": "b0d1c23e3b294f10",
     "\u2026": ""
   },
   "AGENTS.md": {
-    "doc": "5c0cc9a56a2157e0",
-    "scripts/brief.sh": "2480824f8bfe8220",
-    "scripts/review.sh": "29232a439308fac2",
-    "scripts/verify.sh": "7bfca5b876cf1b29"
+    "doc": "89419f2ab783633b",
+    "scripts/brief.sh": "300ea9724dfd779c",
+    "scripts/review.sh": "b1c750897c2e4f66",
+    "scripts/verify.sh": "9a95640b7b594361"
   }
 }
