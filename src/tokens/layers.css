@@ -1,0 +1,48 @@
+/* The kit's layer scale: four named steps for floating surfaces.
+ *
+ * Nothing else in the kit sets a z-index, so this is the first and only
+ * definition. Steps are tens apart, not consecutive, so a one-off surface can
+ * sit between two steps without renumbering the scale — but reaching for that
+ * is a smell, and a second surface wanting the same gap means the scale needs
+ * a fifth step, named and documented here.
+ *
+ * The order mirrors what fusebox measured in production: sticky chrome below
+ * everything floating, a scrim above the chrome, the trigger that opened the
+ * panel lifted above the scrim so trigger and panel read as one piece, and
+ * the floating panel itself on top.
+ *
+ * Floating surfaces do not use the top layer (`popover` attribute, `<dialog>`).
+ * Radix `Portal` already reparents the panel onto `document.body`, which
+ * solves the two real bugs: a scrolling ancestor clipping the panel, and a
+ * `backdrop-filter` ancestor becoming a containing block for a hand-written
+ * `position: fixed` panel. The top layer would buy nothing further and would
+ * cost the kit its paint control over stacking.
+ *
+ * `sticky` — sticky chrome that page content scrolls under: toolbars, headers.
+ * `scrim` — the dim layer a floating panel opens over (see bbk-ef3).
+ * `trigger` — the lifted trigger, above the scrim (see bbk-ef3).
+ * `floating` — floating panels: popover, and later menu, tooltip, dialog.
+ */
+
+:root {
+  --layer-sticky: 10;
+  --layer-scrim: 20;
+  --layer-trigger: 30;
+  --layer-floating: 40;
+}
+
+@utility z-sticky {
+  z-index: var(--layer-sticky);
+}
+
+@utility z-scrim {
+  z-index: var(--layer-scrim);
+}
+
+@utility z-trigger {
+  z-index: var(--layer-trigger);
+}
+
+@utility z-floating {
+  z-index: var(--layer-floating);
+}
