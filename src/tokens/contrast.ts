@@ -124,6 +124,35 @@ const CHECKS: readonly [Role, Fill, number][] = [
   ["primary", "muted", 3.0],
   ["danger-surface", "page", 3.0],
   ["danger-surface", "card", 3.0],
+  // Status roles (bbk-wnn). success and caution repeat danger's shape: on-color
+  // text against the saturated surface in all three pressable states, ink as
+  // text against page and card, the surface carrying meaning at 3.0. The soft
+  // rows are the pill pair — ink on its tint at text strength — plus the
+  // highlight-style perceptibility floor, so a soft identical to its surface
+  // fails instead of shipping an invisible chip.
+  ["text-on-success", "success-surface", 4.5],
+  ["text-on-success", hover("success-surface"), 4.5],
+  ["text-on-success", press("success-surface"), 4.5],
+  ["success", "page", 4.5],
+  ["success", "card", 4.5],
+  ["success-surface", "page", 3.0],
+  ["success-surface", "card", 3.0],
+  ["success", "success-soft", 4.5],
+  ["success-soft", "page", 1.15],
+  ["success-soft", "card", 1.15],
+  ["text-on-caution", "caution-surface", 4.5],
+  ["text-on-caution", hover("caution-surface"), 4.5],
+  ["text-on-caution", press("caution-surface"), 4.5],
+  ["caution", "page", 4.5],
+  ["caution", "card", 4.5],
+  ["caution-surface", "page", 3.0],
+  ["caution-surface", "card", 3.0],
+  ["caution", "caution-soft", 4.5],
+  ["caution-soft", "page", 1.15],
+  ["caution-soft", "card", 1.15],
+  ["danger", "danger-soft", 4.5],
+  ["danger-soft", "page", 1.15],
+  ["danger-soft", "card", 1.15],
   ["input-border", "page", 3.0],
   ["input-border", "card", 3.0],
   ["input-border", "muted", 3.0],

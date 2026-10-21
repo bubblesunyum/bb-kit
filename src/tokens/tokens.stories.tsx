@@ -21,6 +21,34 @@ export default meta
 
 export const All: StoryObj<typeof Swatches> = {}
 
+/**
+ * The three status tones as pills — ink on a soft tint — in both modes at
+ * once. Each island sets its own data-mode, so this shows light and dark
+ * side by side whatever the toolbar says. The chip shape here is illustrative;
+ * StatusBadge owns the real geometry.
+ */
+export const StatusTones: StoryObj<typeof Swatches> = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      {(["light", "dark"] as const).map((mode) => (
+        <div
+          key={mode}
+          data-mode={mode}
+          className="border-border bg-card flex flex-col gap-2 rounded-md border p-4"
+        >
+          <p className="text-quiet text-xs uppercase">{mode}</p>
+          <div className="flex flex-wrap gap-2">
+            <span className="bg-success-soft text-success rounded-sm px-2 py-0.5 text-sm">success</span>
+            <span className="bg-caution-soft text-caution rounded-sm px-2 py-0.5 text-sm">caution</span>
+            <span className="bg-danger-soft text-danger rounded-sm px-2 py-0.5 text-sm">danger</span>
+          </div>
+          <div className="bg-scrim h-8 rounded-sm" />
+        </div>
+      ))}
+    </div>
+  ),
+}
+
 /** Forced, because only one element on a page can hold focus at a time. */
 export const FocusedAndHovered: StoryObj<typeof Swatches> = {
   parameters: { pseudo: { hover: "#hover-me", focusVisible: "#focus-me" } },

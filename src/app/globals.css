@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../tokens/tokens.css";
+@import "../tokens/layers.css";
 
 /* Tailwind must be told where to scan when components live outside app/. The
    path is relative to this stylesheet, not the project root. A wrong path
@@ -116,6 +117,16 @@
   --color-danger: light-dark(var(--danger-light), var(--danger-dark));
   --color-danger-surface: light-dark(var(--danger-surface-light), var(--danger-surface-dark));
   --color-text-on-danger: light-dark(var(--text-on-danger-light), var(--text-on-danger-dark));
+  --color-success: light-dark(var(--success-light), var(--success-dark));
+  --color-success-surface: light-dark(var(--success-surface-light), var(--success-surface-dark));
+  --color-text-on-success: light-dark(var(--text-on-success-light), var(--text-on-success-dark));
+  --color-success-soft: light-dark(var(--success-soft-light), var(--success-soft-dark));
+  --color-caution: light-dark(var(--caution-light), var(--caution-dark));
+  --color-caution-surface: light-dark(var(--caution-surface-light), var(--caution-surface-dark));
+  --color-text-on-caution: light-dark(var(--text-on-caution-light), var(--text-on-caution-dark));
+  --color-caution-soft: light-dark(var(--caution-soft-light), var(--caution-soft-dark));
+  --color-danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
+  --color-scrim: light-dark(var(--scrim-light), var(--scrim-dark));
 
   /* Aliases so a dropped-in shadcn component finds the names it expects. They
      must be spelled --color-*: a bare `--background: var(--page)` generates no

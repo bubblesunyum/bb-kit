@@ -39,6 +39,26 @@
   --danger-surface-dark: #F47C70;
   --text-on-danger-light: #FFFFFF;
   --text-on-danger-dark: #00160F;
+  --success-light: #245842;
+  --success-dark: #6DC79C;
+  --success-surface-light: #245842;
+  --success-surface-dark: #6DC79C;
+  --text-on-success-light: #FFFFFF;
+  --text-on-success-dark: #00160F;
+  --success-soft-light: #BDD8C6;
+  --success-soft-dark: #23402F;
+  --caution-light: #6E4E00;
+  --caution-dark: #E3B341;
+  --caution-surface-light: #6E4E00;
+  --caution-surface-dark: #E3B341;
+  --text-on-caution-light: #FFFFFF;
+  --text-on-caution-dark: #00160F;
+  --caution-soft-light: #E5CC94;
+  --caution-soft-dark: #403416;
+  --danger-soft-light: #E8CCCC;
+  --danger-soft-dark: #4C2B34;
+  --scrim-light: rgba(0,0,0,.18);
+  --scrim-dark: rgba(0,0,0,.18);
 }
 
 [data-theme="clash"] {
@@ -76,4 +96,24 @@
   --danger-surface-dark: #AC1A1C;
   --text-on-danger-light: #240705;
   --text-on-danger-dark: #FEFBFA;
+  --success-light: #6DC79C;
+  --success-dark: #245842;
+  --success-surface-light: #6DC79C;
+  --success-surface-dark: #245842;
+  --text-on-success-light: #240705;
+  --text-on-success-dark: #FEF7F5;
+  --success-soft-light: #2A4A37;
+  --success-soft-dark: #BDD8C6;
+  --caution-light: #E3B341;
+  --caution-dark: #6E4E00;
+  --caution-surface-light: #E3B341;
+  --caution-surface-dark: #6E4E00;
+  --text-on-caution-light: #240705;
+  --text-on-caution-dark: #FEF7F5;
+  --caution-soft-light: #554522;
+  --caution-soft-dark: #E5CC94;
+  --danger-soft-light: #1A0C11;
+  --danger-soft-dark: #E8CCCC;
+  --scrim-light: rgba(0,0,0,.18);
+  --scrim-dark: rgba(0,0,0,.18);
 }
