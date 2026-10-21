@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react"
 import type { ComponentProps } from "react"
 
+import { transitionMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -37,7 +38,7 @@ export function BlockTrigger({ open = false, className, children, ...props }: Bl
            never draws. */
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
         "disabled:pointer-events-none disabled:text-disabled-text",
-        "transition-[background-color,color] duration-120 ease-standard motion-reduce:transition-none",
+        transitionMotion("transition-[background-color,color] duration-120 ease-standard"),
         className,
       )}
     >
@@ -54,7 +55,8 @@ export function BlockTrigger({ open = false, className, children, ...props }: Bl
                glue it to that word, so an exactly-full last line carries the
                word down with it instead of leaving the chevron alone. */
             "inline size-3 align-[-1px]",
-            "text-quiet transition-[color,transform] duration-150 ease-standard group-hover:text-primary group-disabled:text-disabled-text motion-reduce:transition-none",
+            "text-quiet group-hover:text-primary group-disabled:text-disabled-text",
+            transitionMotion("transition-[color,transform] duration-150 ease-standard"),
             open && "rotate-180",
           )}
         />

@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react"
 
+import { animateMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -56,7 +57,7 @@ export function Skeleton({
   )
 }
 
-const PULSE = "bg-muted animate-pulse rounded-md motion-reduce:animate-none"
+const PULSE = cn("bg-muted rounded-md", animateMotion("animate-pulse"))
 
 function SkeletonLine({ isLast, height }: { isLast: boolean; height: string | undefined }) {
   return (

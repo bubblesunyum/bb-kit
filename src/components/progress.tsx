@@ -1,6 +1,7 @@
 import * as ProgressPrimitive from "@radix-ui/react-progress"
 import type { ComponentProps } from "react"
 
+import { animateMotion, transitionMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -37,8 +38,8 @@ export function Progress({ value = null, max = 100, className, ...props }: Progr
         className={cn(
           "h-full rounded-full bg-primary",
           clamped === null
-            ? "w-full animate-pulse motion-reduce:animate-none"
-            : "transition-[width] duration-200 ease-standard motion-reduce:transition-none",
+            ? cn("w-full", animateMotion("animate-pulse"))
+            : transitionMotion("transition-[width] duration-200 ease-standard"),
         )}
         style={clamped === null ? undefined : { width: `${(clamped / safeMax) * 100}%` }}
       />

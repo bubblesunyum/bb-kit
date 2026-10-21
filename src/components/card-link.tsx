@@ -1,6 +1,7 @@
 import { Slot } from "@radix-ui/react-slot"
 import type { ComponentProps } from "react"
 
+import { transitionMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -75,5 +76,5 @@ export const LINK_HOST = [
   "relative",
   "has-[[data-slot=card-link]]:hover:bg-highlight",
   "has-[[data-slot=card-link]]:hover:text-text-on-highlight",
-  "transition-colors duration-120 ease-standard motion-reduce:transition-none",
+  transitionMotion("transition-colors duration-120 ease-standard"),
 ].join(" ")

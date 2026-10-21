@@ -1,6 +1,7 @@
 import { Children, type ComponentProps, type MouseEvent, type ReactNode } from "react"
 
 import { classFor } from "@/lib/classes"
+import { transitionMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -51,8 +52,10 @@ export function Badge({
         /* pointer-events-none is the one thing that also stops hover and press
            firing on a badge that cannot be pressed. */
         "disabled:pointer-events-none disabled:text-disabled-text",
-        "transition-[background-color,color,border-color,opacity,transform] duration-120 ease-standard",
-        "active:scale-[0.97] motion-reduce:active:scale-100",
+        transitionMotion(
+          "transition-[background-color,color,border-color,opacity,transform] duration-120 ease-standard",
+        ),
+        "motion-safe:active:scale-[0.97]",
         "[&_svg]:size-[0.95em] [&_svg]:shrink-0",
         classFor(SIZES, size, "Badge's size"),
         selected ? SELECTED : UNSELECTED,

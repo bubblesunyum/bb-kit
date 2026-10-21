@@ -4,6 +4,7 @@ import * as CollapsiblePrimitive from "@radix-ui/react-collapsible"
 import { ChevronDown } from "lucide-react"
 import type { ComponentProps } from "react"
 
+import { animateMotion, transitionMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -89,19 +90,27 @@ type CollapsibleContentProps = ComponentProps<typeof CollapsiblePrimitive.Conten
    without hue; the label treatment is the kit's own small-caps idiom. */
 const TRIGGER =
   "inline-flex min-w-0 items-center gap-1 rounded-md px-2 -ms-2 text-xs font-semibold tracking-[0.08em] text-quiet uppercase"
-const TRIGGER_FEEDBACK =
-  "transition-[background-color,color] duration-120 ease-standard hover:bg-muted hover:text-text data-[state=open]:text-text"
+const TRIGGER_FEEDBACK = cn(
+  "hover:bg-muted hover:text-text data-[state=open]:text-text",
+  transitionMotion("transition-[background-color,color] duration-120 ease-standard"),
+)
 const TRIGGER_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:text-disabled-text"
 /* The chevron is fixed at 12px rather than sized in em: it marks the control,
    not the label, so it stays put while the label treatment changes. */
-const TRIGGER_CHEVRON =
-  "[&_svg]:size-3 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-120 [&_svg]:ease-standard [&_svg]:motion-reduce:transition-none data-[state=open]:[&_svg]:rotate-180"
+const TRIGGER_CHEVRON = cn(
+  "[&_svg]:size-3 [&_svg]:shrink-0 data-[state=open]:[&_svg]:rotate-180",
+  transitionMotion("[&_svg]:transition-transform [&_svg]:duration-120 [&_svg]:ease-standard", "[&_svg]:"),
+)
 
 /* overflow-hidden clips the region while it grows; the two keyframes come
    from tw-animate-css and read the height Radix measures onto
    --radix-collapsible-content-height, which is also what keeps the region
    mounted through the closing animation. duration-200 retunes the keyframes'
    own default to the kit's normal duration. */
-const CONTENT =
-  "overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up duration-200 ease-standard motion-reduce:animate-none"
+const CONTENT = cn(
+  "overflow-hidden",
+  animateMotion(
+    "data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up duration-200 ease-standard",
+  ),
+)

@@ -4,6 +4,7 @@ import * as RadioGroup from "@radix-ui/react-radio-group"
 import type { ComponentProps } from "react"
 
 import { classFor } from "@/lib/classes"
+import { transitionMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -117,7 +118,7 @@ const ITEM =
   "inline-flex min-w-0 flex-1 items-center justify-center gap-[7px] rounded-sm px-3 py-1.5 text-sm whitespace-nowrap"
 const ITEM_FOCUS =
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
-const ITEM_MOTION = "transition-[background-color,color,box-shadow] duration-120 ease-standard"
+const ITEM_MOTION = transitionMotion("transition-[background-color,color,box-shadow] duration-120 ease-standard")
 
 // Unselected is text only: the quiet label brightens on hover, nothing moves.
 const UNSELECTED = `font-normal text-quiet hover:text-text ${ITEM_FOCUS} ${ITEM_MOTION}`

@@ -4,6 +4,7 @@ import { SearchIcon, XIcon } from "lucide-react"
 import { useRef, type ComponentProps } from "react"
 
 import { classFor } from "@/lib/classes"
+import { transitionMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -46,7 +47,7 @@ export function SearchField({
          border, and the input fills it. */
       className={cn(
         "relative border",
-        "transition-[background-color,border-color] duration-120 ease-standard",
+        transitionMotion("transition-[background-color,border-color] duration-120 ease-standard"),
         /* The same gentle fill Badge and GhostButton use, so a field at the
            head of a filter bar answers a pointer the way the tags under it
            do. Without it rest and hover are indistinguishable. */
@@ -121,8 +122,8 @@ export function SearchField({
             "absolute inset-y-0 end-0 inline-flex items-center justify-center text-quiet",
             "hover:text-text",
             "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
-            "transition-[color,transform] duration-120 ease-standard",
-            "active:scale-90 motion-reduce:active:scale-100",
+            transitionMotion("transition-[color,transform] duration-120 ease-standard"),
+            "motion-safe:active:scale-90",
             classFor(CLEARS, size, "SearchField's size"),
           )}
         >

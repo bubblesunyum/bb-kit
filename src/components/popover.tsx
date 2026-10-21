@@ -3,6 +3,7 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover"
 import type { ComponentProps, CSSProperties } from "react"
 
+import { animateMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -79,10 +80,10 @@ export function PopoverPanel({
         className={cn(
           "z-floating w-[min(var(--popover-width),calc(100vw-2rem))] rounded-lg border border-border bg-card p-4 text-text shadow-md",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          animateMotion(
+            "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 duration-120 ease-standard",
+          ),
           "data-[side=bottom]:origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left",
-          "duration-120 ease-standard motion-reduce:animate-none",
           className,
         )}
         /* The caller's style spreads after the width variable, so a caller

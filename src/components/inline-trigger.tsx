@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react"
 import type { ComponentProps } from "react"
 
+import { transitionMotion } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /**
@@ -63,7 +64,7 @@ export function InlineTrigger({ open = false, className, children, ...props }: I
            draws. Inset offset keeps the ring off the neighbours, the way the
            open ring above does. */
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring",
-        "transition-[background-color,box-shadow] duration-120 ease-standard",
+        transitionMotion("transition-[background-color,box-shadow] duration-120 ease-standard"),
         /* A disabled trigger cannot be hovered — pointer-events-none is what
            stops the wash firing on it — and dims to the disabled text role. */
         "disabled:pointer-events-none disabled:text-disabled-text",
@@ -78,7 +79,7 @@ export function InlineTrigger({ open = false, className, children, ...props }: I
         data-slot="inline-trigger-chevron"
         className={cn(
           "size-3 shrink-0 text-quiet",
-          "transition-transform duration-150 ease-standard motion-reduce:transition-none",
+          transitionMotion("transition-transform duration-150 ease-standard"),
           "group-hover:text-primary group-aria-expanded:rotate-90 group-aria-expanded:text-primary",
           "group-disabled:text-disabled-text",
         )}
