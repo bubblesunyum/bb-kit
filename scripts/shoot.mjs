@@ -16,6 +16,11 @@
  * Reads the static build rather than a dev server, so nothing rebuilds under
  * the run. Playwright is imported by path because a script outside the repo
  * root cannot resolve it by name.
+ *
+ * Portal-aware: a story with an open floating panel (Radix or a bare
+ * createPortal like ChatPanel's) is shot at viewport scope, because the panel
+ * lives on document.body outside the #storybook-root crop. Stories with no
+ * floating panel keep the root crop exactly as before.
  */
 import { execFileSync } from "node:child_process"
 import { createReadStream, existsSync, readFileSync } from "node:fs"
@@ -68,8 +73,35 @@ async function shoot(argument) {
 
 /** One story, all four palettes, written where review.sh looks. */
 async function capture(page, base, story) {
-  await page.goto(`${base}?id=${story.id}&globals=layout:four-up`, { timeout: TIMEOUT })
   const root = page.locator(ROOT_SELECTOR)
+  await settleLayout(page, root, base, story, "four-up")
+
+  // The story id, not a caption: a caption written beside the file goes stale
+  // the moment the story is recaptured mid-review, and review.sh already orders
+  // captures by when they were taken and says the last one is the current one.
+  const path = `/tmp/bbk-${story.id}.png`
+  if (await hasFloatingPanels(page)) {
+    /* The panel portals onto document.body — Radix for popover, a bare
+       createPortal for ChatPanel — outside the #storybook-root crop below, so
+       a root shot ships the trigger with no panel. A viewport shot keeps the
+       trigger-to-panel geometry exactly as painted. */
+    await page.screenshot({ path })
+  } else if (await confirmPanelIntent(page, root, base, story)) {
+    /* The cascade closed every panel, so reopen one: a viewport shot with a
+       single open panel shows the paint the story is a picture of. One,
+       because opening a second closes the first — a non-modal popover shuts
+       on outside interaction, and the other cells count as outside. */
+    await openFirstPanel(page)
+    await page.screenshot({ path })
+  } else {
+    await root.screenshot({ path })
+  }
+  return path
+}
+
+/** One layout of one story, settled and ready to shoot. */
+async function settleLayout(page, root, base, story, layout) {
+  await page.goto(`${base}?id=${story.id}&globals=layout:${layout}`, { timeout: TIMEOUT })
   await root.waitFor({ timeout: TIMEOUT })
   /* The forced pseudo-states land after the root this waits for — the addon
      applies its classes in a setTimeout inside an effect — so a shot taken
@@ -82,13 +114,68 @@ async function capture(page, base, story) {
   /* The four-up cells animate nothing, but fonts and the pulse on Skeleton do
      land a frame late, and a shot taken before them reads as a broken story. */
   await page.waitForTimeout(SETTLE)
+}
 
-  // The story id, not a caption: a caption written beside the file goes stale
-  // the moment the story is recaptured mid-review, and review.sh already orders
-  // captures by when they were taken and says the last one is the current one.
-  const path = `/tmp/bbk-${story.id}.png`
-  await root.screenshot({ path })
-  return path
+/**
+ * Whether the story means to show an open panel. Most stories have no popover
+ * at all and answer false from the settled DOM, with no extra navigation.
+ * Four defaultOpen popovers in one four-up view focus-steal each other
+ * closed, so a settled four-up with triggers but no panels is ambiguous —
+ * ask the story alone, where open intent stays open. Restores the settled
+ * four-up before answering either way, so the caller never shoots the probe.
+ */
+async function confirmPanelIntent(page, root, base, story) {
+  const triggers = await page.evaluate(
+    () => document.querySelectorAll('[data-slot="popover-trigger"]').length,
+  )
+  if (triggers === 0) return false
+  await page.goto(`${base}?id=${story.id}&globals=layout:single`, { timeout: TIMEOUT })
+  await root.waitFor({ timeout: TIMEOUT })
+  let open = false
+  try {
+    await page.waitForSelector('[data-slot="popover-panel"]', { timeout: INTENT_TIMEOUT })
+    open = true
+  } catch {
+    /* Closed by design — open stays false. */
+  }
+  await settleLayout(page, root, base, story, "four-up")
+  return open
+}
+
+/**
+ * Opens the first cell's panel after the cascade closed them all. Fails
+ * loudly when the panel never arrives, rather than shipping a capture of a
+ * closed trigger as the open state.
+ */
+async function openFirstPanel(page) {
+  await page.locator('[data-slot="popover-trigger"]').first().click()
+  await page.waitForSelector(`${PORTAL_SELECTOR} [data-slot="popover-panel"]`, {
+    timeout: TIMEOUT,
+  })
+  /* The panel animates in over duration-120; a shot taken mid-zoom reads as
+     a broken paint. */
+  await page.waitForTimeout(SETTLE)
+}
+
+/**
+ * Whether the story left visible floating surfaces on document.body. Radix
+ * panels (popover, and later tooltip/select/dialog) portal there to escape
+ * clipping ancestors, and ChatPanel portals bare with only its data-slot —
+ * so a #storybook-root crop never contains them. Scoped to portal markers and
+ * kit panel surfaces rather than any body child, so Storybook's chrome (which
+ * never carries a data-slot) never trips it — a story with no open panel
+ * takes the root crop exactly as before.
+ */
+async function hasFloatingPanels(page) {
+  return page.evaluate((selector) => {
+    const portals = document.querySelectorAll(selector)
+    return [...portals].some((portal) =>
+      [portal, ...portal.querySelectorAll("*")].some((element) => {
+        const rect = element.getBoundingClientRect()
+        return rect.width > 2 && rect.height > 2
+      }),
+    )
+  }, PORTAL_SELECTOR)
 }
 
 /**
@@ -159,6 +246,20 @@ const ROOT = new URL("..", import.meta.url).pathname
 const BUILD = join(ROOT, "storybook-static")
 
 const ROOT_SELECTOR = "#storybook-root"
+
+/* Radix's own portal markers, plus any kit panel portalled bare onto the body
+   (ChatPanel's createPortal carries only its data-slot, no Radix marker).
+   Scoped to panel surfaces rather than any body child, so Storybook's chrome
+   — which never carries a data-slot — never trips the floating-panel path.
+   Covers the popper wrapper some Radix versions mount beside the portal node
+   rather than inside it. */
+const PORTAL_SELECTOR =
+  'body > [data-radix-portal], body > [data-radix-popper-content-wrapper], body > [data-slot$="-panel"]'
+
+// How long the single-layout probe waits for a panel before calling the
+// story closed by design. Open stories mount one in the first commit; the
+// wait only ever runs long on genuinely closed popover stories.
+const INTENT_TIMEOUT = 10000
 
 /* Wide enough that the four-up quadrants are each about 640px. A story wider
    than about 550px still bleeds across the divider — that is the story's
