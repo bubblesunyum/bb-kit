@@ -4,6 +4,7 @@ import {
   collectTags,
   collectTagsWithSelection,
   filterItems,
+  matchesQuery,
   normalizeText,
   toggleTag,
   type Accessors,
@@ -88,6 +89,28 @@ describe("filterItems", () => {
   test("text with no getText matches nothing", () => {
     expect(filterItems(posts(), { text: "design" }, { getTags: (post) => post.tags })).toEqual([])
   })
+
+  test("every token must match, in any order", () => {
+    expect(titles(filterItems(posts(), { text: "tokens design" }, ACCESSORS))).toEqual([
+      "Designing tokens",
+    ])
+  })
+
+  test("tokens are substrings, not just word-starts", () => {
+    expect(titles(filterItems(posts(), { text: "sys design" }, ACCESSORS))).toEqual([
+      "A design system",
+    ])
+  })
+
+  test("a missing token fails the item", () => {
+    expect(filterItems(posts(), { text: "design zzz" }, ACCESSORS)).toEqual([])
+  })
+
+  test("extra whitespace around tokens still finds the words", () => {
+    expect(titles(filterItems(posts(), { text: "  tokens   design  " }, ACCESSORS))).toEqual([
+      "Designing tokens",
+    ])
+  })
 })
 
 describe("normalizeText", () => {
@@ -107,6 +130,33 @@ describe("normalizeText", () => {
     const items = [{ title: "한국어 타이포그래피", tags: [] }]
 
     expect(filterItems(items, { text: "한국" }, ACCESSORS)).toHaveLength(1)
+  })
+})
+
+describe("matchesQuery", () => {
+  test("every token must match, in any order", () => {
+    expect(matchesQuery("col name", "name col")).toBe(true)
+  })
+
+  test("the single-substring case still works", () => {
+    expect(matchesQuery("column name", "col")).toBe(true)
+    expect(matchesQuery("column name", "umn na")).toBe(true)
+  })
+
+  test("a missing token fails the row", () => {
+    expect(matchesQuery("col name", "name col x")).toBe(false)
+    expect(matchesQuery("col name", "zzz")).toBe(false)
+  })
+
+  test("case and accents are ignored, in both directions", () => {
+    expect(matchesQuery("Café culture", "CAFE")).toBe(true)
+    expect(matchesQuery("cafe culture", "café")).toBe(true)
+  })
+
+  test("extra whitespace and empty queries match everything", () => {
+    expect(matchesQuery("col name", "  name   col  ")).toBe(true)
+    expect(matchesQuery("col name", "")).toBe(true)
+    expect(matchesQuery("col name", "   ")).toBe(true)
   })
 })
 

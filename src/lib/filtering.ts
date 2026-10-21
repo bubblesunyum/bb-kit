@@ -111,22 +111,37 @@ export function normalizeText(text: string): string {
     .toLowerCase()
 }
 
+/**
+ * Every whitespace-separated token must match somewhere in the haystack, in
+ * any order. "name col" finds "col name" — a single-substring check needs the
+ * terms adjacent and in order, and fails exactly this.
+ *
+ * Case and accents ignored through `normalizeText`, in both directions.
+ * Tokens are substrings, not just word-starts: "col" finds "column".
+ * Whitespace-only text counts as nothing typed and matches everything.
+ */
+export function matchesQuery(haystack: string, query: string): boolean {
+  const tokens = normalizeText(query).split(/\s+/).filter((token) => token.length > 0)
+  if (tokens.length === 0) return true
+
+  const haystackText = normalizeText(haystack)
+  return tokens.every((token) => haystackText.includes(token))
+}
+
 /** Whitespace-only text counts as nothing typed, and " react " finds "react". */
 function query(criteria: Criteria): string {
   return criteria.text?.trim() ?? ""
 }
 
-/** Matches anywhere in the text, not only at word starts. */
+/** Every token must match somewhere in the text, in any order — not only at word starts. */
 function textMatcher<T>(text: string, accessors: Accessors<T>): (item: T) => boolean {
   if (!text) return () => true
-
-  const needle = normalizeText(text)
 
   /* No getText and text to look for means nothing can match. Silently keeping
      every item would read as a filter that stopped working. */
   const getText = accessors.getText ?? (() => "")
 
-  return (item) => normalizeText(getText(item)).includes(needle)
+  return (item) => matchesQuery(getText(item), text)
 }
 
 function tagMatcher<T>(

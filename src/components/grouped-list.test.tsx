@@ -4,73 +4,8 @@ import { axe } from "jest-axe"
 import { describe, expect, test, vi } from "vitest"
 
 import { EmptyState } from "./empty-state"
-import { filterGroups, GroupedList, matchesQuery, type GroupedListGroup } from "./grouped-list"
+import { GroupedList, type GroupedListGroup } from "./grouped-list"
 import { Text } from "./text"
-
-describe("matchesQuery", () => {
-  test("every token must match, in any order", () => {
-    expect(matchesQuery("col name", "name col")).toBe(true)
-  })
-
-  test("the single-substring case still works", () => {
-    expect(matchesQuery("column name", "col")).toBe(true)
-    expect(matchesQuery("column name", "umn na")).toBe(true)
-  })
-
-  test("a missing token fails the row", () => {
-    expect(matchesQuery("col name", "name col x")).toBe(false)
-    expect(matchesQuery("col name", "zzz")).toBe(false)
-  })
-
-  test("case and accents are ignored, in both directions", () => {
-    expect(matchesQuery("Café culture", "CAFE")).toBe(true)
-    expect(matchesQuery("cafe culture", "café")).toBe(true)
-  })
-
-  test("extra whitespace and empty queries match everything", () => {
-    expect(matchesQuery("col name", "  name   col  ")).toBe(true)
-    expect(matchesQuery("col name", "")).toBe(true)
-    expect(matchesQuery("col name", "   ")).toBe(true)
-  })
-})
-
-describe("filterGroups", () => {
-  test("a blank query hands back the very array it was given", () => {
-    expect(filterGroups(GROUPS, "", SEARCH)).toBe(GROUPS)
-    expect(filterGroups(GROUPS, "   ", SEARCH)).toBe(GROUPS)
-  })
-
-  test("non-matching rows hide, in any token order", () => {
-    const visible = filterGroups(GROUPS, "name col", SEARCH)
-
-    expect(visible).toHaveLength(1)
-    expect(visible[0].title).toBe("Dimensions")
-    expect(names(visible[0])).toEqual(["column name"])
-  })
-
-  test("out of order within one row", () => {
-    const visible = filterGroups(GROUPS, "count name", SEARCH)
-
-    expect(visible.map((group) => group.title)).toEqual(["Measures"])
-    expect(names(visible[0])).toEqual(["name count"])
-  })
-
-  test("a group whose rows all hid hides too", () => {
-    const visible = filterGroups(GROUPS, "revenue", SEARCH)
-
-    expect(visible.map((group) => group.title)).toEqual(["Measures"])
-  })
-
-  test("nothing matching leaves no groups at all", () => {
-    expect(filterGroups(GROUPS, "zzz", SEARCH)).toEqual([])
-  })
-
-  test("order is preserved, never re-sorted by the match", () => {
-    const visible = filterGroups(GROUPS, "dimension", SEARCH)
-
-    expect(names(visible[0])).toEqual(["column name", "event date", "region"])
-  })
-})
 
 describe("what a GroupedList renders", () => {
   test("a search head over grouped rows", () => {
@@ -150,6 +85,25 @@ describe("the caller owns the query", () => {
     renderList({ query: "revenue" })
 
     expect(screen.getAllByRole("listitem")).toHaveLength(1)
+  })
+
+  test("an out-of-order multi-token query hides non-matching rows and emptied groups", () => {
+    renderList({ query: "name col" })
+
+    expect(screen.getByText("column name")).toBeInTheDocument()
+    expect(screen.queryByText("event date")).not.toBeInTheDocument()
+    expect(screen.queryByText("Measures")).not.toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent("1 result")
+  })
+
+  test("filtering never re-sorts the rows", () => {
+    renderList({ query: "dimension" })
+
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "column name",
+      "event date",
+      "region",
+    ])
   })
 })
 
@@ -292,10 +246,6 @@ function row(name: string): HTMLElement {
   const item = screen.getByText(name).closest("li")
   if (!item) throw new Error(`no row for ${name}`)
   return item
-}
-
-function names(group: GroupedListGroup<Field>): string[] {
-  return group.items.map((item) => item.name)
 }
 
 function renderList(props: Partial<Parameters<typeof GroupedList<Field>>[0]> = {}) {

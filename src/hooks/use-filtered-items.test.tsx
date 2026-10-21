@@ -71,6 +71,12 @@ describe("useFilteredItems", () => {
     expect(titles(result.current.items)).toEqual(["Designing tokens"])
   })
 
+  test("every token must match, in any order, through the hook path", () => {
+    const { result } = renderHook(() => useFilteredItems(POSTS, { text: "tokens design" }, ACCESSORS))
+
+    expect(titles(result.current.items)).toEqual(["Designing tokens"])
+  })
+
   test("typing waits, so the list does not thrash through every letter", () => {
     const { result, rerender } = renderHook(({ text }) => useFilteredItems(POSTS, { text }, ACCESSORS), {
       initialProps: { text: "" },

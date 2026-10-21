@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react"
 import type { ComponentProps, Key, KeyboardEvent, ReactNode } from "react"
 
 import { useDelayedValue } from "@/hooks/use-delayed-value"
-import { normalizeText } from "@/lib/filtering"
+import { matchesQuery } from "@/lib/filtering"
 
 import { EmptyState } from "./empty-state"
 import { ListItem } from "./list-item"
@@ -21,13 +21,11 @@ import { Text } from "./text"
  * the caller's — the SearchField reason: the field stays immediate while only
  * the filtering waits for the typing to stop, through `useDelayedValue`.
  *
- * Filtering here is `useDelayedValue` plus `matchesQuery`, deliberately not
- * `useFilteredItems`: that hook's text path is the single-substring match this
- * component exists to replace (fusebox's `includes` fails "name col" against a
- * row reading "col name" — the terms must be adjacent and in order). The shape
- * is the same — only the text is delayed, the input never is, accessors
- * hoisted — with the predicate corrected to every-token matching. Its module
- * is owned by another worker, so the fix lives here rather than in the hook.
+ * Filtering here is `useDelayedValue` plus the shared `matchesQuery` from
+ * `lib/filtering` — the same every-token predicate `filterItems` and
+ * `useFilteredItems` use, so a query reads the same everywhere. Only the text
+ * is delayed, the input never is, accessors hoisted — with the count computed
+ * from the same delayed rows on screen.
  *
  * This is not a listbox. It holds no selection — no value, no `aria-selected`
  * — so `listbox`/`option` roles would promise a contract it does not keep.
@@ -201,38 +199,6 @@ function useRovingRows(keys: readonly string[], onKeyDown?: ComponentProps<"div"
   }
 
   return { activeKey, onActivate: setActiveKey, rootRef, searchRef, handleKeyDown }
-}
-
-/**
- * Every whitespace-separated token must match somewhere in the row, in any
- * order. "name col" finds "col name" — the single-substring check this
- * replaces needed the terms adjacent and in order, and failed exactly this.
- */
-export function matchesQuery(haystack: string, query: string): boolean {
-  const tokens = normalizeText(query).split(/\s+/).filter((token) => token.length > 0)
-  if (tokens.length === 0) return true
-
-  const haystackText = normalizeText(haystack)
-  return tokens.every((token) => haystackText.includes(token))
-}
-
-/**
- * The groups with non-matching rows dropped and emptied groups dropped too.
- * Order is preserved throughout — filtering never reorders — and a blank
- * query hands back the very array it was given, so a memo above keeps its
- * reference and skips.
- */
-export function filterGroups<T>(
-  groups: readonly GroupedListGroup<T>[],
-  query: string,
-  getSearchText: (item: T) => string,
-): GroupedListGroup<T>[] {
-  if (!query.trim()) return groups as GroupedListGroup<T>[]
-
-  return groups.flatMap((group) => {
-    const items = matchingItems(group.items, query, getSearchText).map(({ item }) => item)
-    return items.length > 0 ? [{ ...group, items }] : []
-  })
 }
 
 function GroupSection<T>({ title, rows, activeKey, onActivate, renderItem }: SectionProps<T>) {
