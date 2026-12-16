@@ -84,3 +84,6 @@ harness/models.json
 .opencode/agent/reviewer-taste.md
 harness/stacks/web.md
 .harness-contract.md
+
+# beads lock files, created beside .beads by bd 1.4+
+*.gate.lock*
