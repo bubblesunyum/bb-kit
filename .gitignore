@@ -87,3 +87,7 @@ harness/stacks/web.md
 
 # beads lock files, created beside .beads by bd 1.4+
 *.gate.lock*
+.claude/skills/worktree-round
+.claude/agents/reflector.md
+.opencode/agent/reflector.md
+harness/handoffs/.live-*.md
